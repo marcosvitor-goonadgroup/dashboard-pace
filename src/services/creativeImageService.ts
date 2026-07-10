@@ -49,6 +49,46 @@ export const getFallbackImageUrl = (creativeName: string): string | null => {
   return null;
 };
 
+/**
+ * Imagens locais de criativos, guardadas em `src/images/Criativos/`.
+ * O nome do arquivo (sem extensão) deve bater com o "Ad Name" do criativo na
+ * planilha, ex.: `banner_imagem_responsivo_none_na_criativo-mrec_na.jpeg`.
+ * O Vite resolve cada arquivo para uma URL final no build via import.meta.glob.
+ */
+const localCreativeModules = import.meta.glob(
+  '../images/Criativos/*.{png,jpg,jpeg,webp,gif,svg,avif}',
+  { eager: true, query: '?url', import: 'default' }
+) as Record<string, string>;
+
+const localCreativeImages: Record<string, string> = {};
+for (const [path, url] of Object.entries(localCreativeModules)) {
+  const fileName = path.split('/').pop() || '';
+  const baseName = fileName.replace(/\.[^.]+$/, '').trim().toLowerCase();
+  if (baseName) localCreativeImages[baseName] = url;
+}
+
+/**
+ * Busca a imagem local de um criativo pelo nome (case-insensitive).
+ * Primeiro tenta match exato pelo nome do arquivo; se não achar, faz uma
+ * correspondência parcial preferindo o nome de arquivo mais específico.
+ */
+export const getLocalCreativeImageUrl = (creativeName: string): string | null => {
+  if (!creativeName) return null;
+  const key = creativeName.trim().toLowerCase();
+
+  if (localCreativeImages[key]) return localCreativeImages[key];
+
+  let best: string | null = null;
+  let bestLen = 0;
+  for (const base of Object.keys(localCreativeImages)) {
+    if ((key.includes(base) || base.includes(key)) && base.length > bestLen) {
+      best = base;
+      bestLen = base.length;
+    }
+  }
+  return best ? localCreativeImages[best] : null;
+};
+
 interface DriveFile {
   id: string;
   name: string;
