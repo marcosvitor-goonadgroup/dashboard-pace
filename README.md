@@ -10,7 +10,7 @@ Dashboard para visualização e análise de campanhas de mídia online da Agênc
 - **Recharts** - Gráficos
 - **Axios** - Requisições HTTP
 - **date-fns** - Manipulação de datas
-- **Context API** - Gerenciamento de estado
+- **Context API** - Gerenciamento de estado, teste
 
 ## 📊 Funcionalidades
 
